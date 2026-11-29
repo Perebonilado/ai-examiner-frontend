@@ -41,6 +41,7 @@ import useMediaQuery from "@/@modules/questions/EasyRead/useMediaQuery";
 import { ReaderMode } from "@/@modules/questions/EasyRead/types";
 import { hasSeenEasyReadHowToUseModal } from "@/constants";
 import { RootState } from "@/config/redux-config";
+import { useFeature } from "@/@shared/features/useFeature";
 import PageVideo from "@/@modules/questions/EasyRead/Visualize/PageVideo";
 const PDFReader = dynamic(
   () => import("@/@modules/questions/EasyRead/PDFReader"),
@@ -158,6 +159,8 @@ const EasyRead: NextPage = () => {
     (page: number) => <PageVideo documentId={documentId} page={page} />,
     [documentId]
   );
+  // Visualize is behind a feature flag: no Watch button unless it is switched on for this person.
+  const visualizeOn = useFeature("visualize");
   const [isTopicsOpen, setIsTopicsOpen] = useState(false);
   // Scroll / One page and text size, as in EasiRead's reading comfort settings.
   const readingSettings = useReadingSettings();
@@ -278,7 +281,7 @@ const EasyRead: NextPage = () => {
                 }
                 videoPages={videoPages}
                 onToggleVideoPage={toggleVideoPage}
-                renderPageVideo={renderPageVideo}
+                renderPageVideo={visualizeOn ? renderPageVideo : undefined}
               />
               </div>
             </div>

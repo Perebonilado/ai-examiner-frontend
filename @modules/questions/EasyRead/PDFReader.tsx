@@ -53,6 +53,13 @@ interface Props {
   /** Desktop topics panel open, or folded to a slim tab. */
   topicsOpen?: boolean;
   onTopicsOpenChange?: (open: boolean) => void;
+  /** Turn to a page (Visualize's previous/next). `n` changes on every request. */
+  jump?: { page: number; n: number } | null;
+  /** The pages that are showing their video in place of themselves. */
+  videoPages?: number[];
+  onToggleVideoPage?: (page: number) => void;
+  /** The video for a page. Given, every page offers a Watch button. */
+  renderPageVideo?: (page: number) => React.ReactNode;
 }
 
 const options = {
@@ -134,9 +141,24 @@ const PDFReader: FC<Props> = ({
   onScaleChange,
   topicsOpen = true,
   onTopicsOpenChange,
+  jump,
+  videoPages,
+  onToggleVideoPage,
+  renderPageVideo,
 }) => {
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const isSplit = mode === "split";
+  // Any page can flip to its video; the others stay as they are.
+  const mediaFor = (page: number, canSwipe = true) => {
+    if (!renderPageVideo) return undefined;
+    const watching = !!videoPages?.includes(page);
+    return {
+      canSwipe,
+      watching,
+      onToggle: () => onToggleVideoPage?.(page),
+      video: watching ? renderPageVideo(page) : null,
+    };
+  };
   const single = scrollMode === "single";
   const showOriginal = mode !== "simplified";
   const showSimple = mode !== "original";
@@ -275,6 +297,16 @@ const PDFReader: FC<Props> = ({
     // One page layout: the page swaps in and the effect below returns to its top.
     if (!single) scrollToPage(primary, n, "smooth");
   };
+
+  // Visualize asks for a page by number.
+  const handledJumpRef = useRef(0);
+  useEffect(() => {
+    if (!jump || jump.n === handledJumpRef.current) return;
+    handledJumpRef.current = jump.n;
+    goToPage(jump.page);
+    // goToPage reads the current layout; only a new request should run this.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jump]);
 
   // Page citations in the chat ("p. 12") turn this reader to that page.
   const dispatch = useDispatch();
@@ -548,6 +580,13 @@ const PDFReader: FC<Props> = ({
                       aspect={aspectOf(idx + 1)}
                       scrollRoot={originalScrollRef}
                       onAspect={handleAspect}
+                      // Side by side, the video opens in the simplified pane only.
+                      media={
+                        mode === "original"
+                          ? // A page zoomed wider than its pane scrolls sideways, so it cannot also slide.
+                            mediaFor(idx + 1, pageWidth <= paneSize.width)
+                          : undefined
+                      }
                     />
                   ),
                 )}
@@ -609,6 +648,7 @@ const PDFReader: FC<Props> = ({
                     html={page.html}
                     status={page.status}
                     compact={isSplit}
+                    media={mode === "original" ? undefined : mediaFor(idx + 1)}
                     turner={
                       single && !isSplit
                         ? { totalPages: simplePages.length, onTurn: goToPage }

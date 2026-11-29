@@ -41,6 +41,7 @@ import useMediaQuery from "@/@modules/questions/EasyRead/useMediaQuery";
 import { ReaderMode } from "@/@modules/questions/EasyRead/types";
 import { hasSeenEasyReadHowToUseModal } from "@/constants";
 import { RootState } from "@/config/redux-config";
+import PageVideo from "@/@modules/questions/EasyRead/Visualize/PageVideo";
 const PDFReader = dynamic(
   () => import("@/@modules/questions/EasyRead/PDFReader"),
   {
@@ -77,6 +78,7 @@ const EasyRead: NextPage = () => {
   // Simplified pages arrive one by one while the original is already on screen.
   // The page being read is simplified first.
   const readingPageRef = useRef(1);
+  const readingDocumentRef = useRef("");
   const handlePageChange = useCallback((page: number) => {
     readingPageRef.current = page;
   }, []);
@@ -109,6 +111,7 @@ const EasyRead: NextPage = () => {
   const dispatch = useDispatch();
 
   useEffect(() => {
+    readingDocumentRef.current = documentId;
     if (documentId) {
       dispatch(setDocumentIdInView(documentId));
     }
@@ -141,6 +144,20 @@ const EasyRead: NextPage = () => {
   const [mode, setMode] = useState<ReaderMode>("original");
   const isWide = useMediaQuery("(min-width: 1280px)");
   const viewMode: ReaderMode = mode === "split" && !isWide ? "original" : mode;
+  // Watch: any page in the reader can be flipped to its video, in place, while the rest stay as
+  // text. Several can be flipped at once, each making or playing its own video.
+  const [videoPages, setVideoPages] = useState<number[]>([]);
+  const toggleVideoPage = useCallback((page: number) => {
+    setVideoPages((pages) => {
+      if (pages.includes(page)) return pages.filter((entry) => entry !== page);
+      track("visualize_opened", { documentId: readingDocumentRef.current, page });
+      return [...pages, page];
+    });
+  }, []);
+  const renderPageVideo = useCallback(
+    (page: number) => <PageVideo documentId={documentId} page={page} />,
+    [documentId]
+  );
   const [isTopicsOpen, setIsTopicsOpen] = useState(false);
   // Scroll / One page and text size, as in EasiRead's reading comfort settings.
   const readingSettings = useReadingSettings();
@@ -238,11 +255,12 @@ const EasyRead: NextPage = () => {
           {contentReady && originalFileUrl && (
             // Time up mid-read: the page stays behind the upgrade prompt, blurred and inert.
             <div
-              className={cn("flex min-h-0 flex-1 flex-col", {
+              className={cn("flex min-h-0 flex-1", {
                 "pointer-events-none select-none blur-[6px]": outOfTime,
               })}
               aria-hidden={outOfTime || undefined}
             >
+              <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
               <PDFReader
                 originalFileUrl={originalFileUrl.modifiedFile}
                 simplified={simplified}
@@ -258,7 +276,11 @@ const EasyRead: NextPage = () => {
                 onTopicsOpenChange={(open) =>
                   readingSettings.update({ topicsOpen: open })
                 }
+                videoPages={videoPages}
+                onToggleVideoPage={toggleVideoPage}
+                renderPageVideo={renderPageVideo}
               />
+              </div>
             </div>
           )}
 

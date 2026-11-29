@@ -8,6 +8,7 @@ import { AppLoader } from "@/@shared/components/AppLoader";
 import FileUpload from "@/@shared/components/FileUpload/FileUpload";
 import { AddDocumentValidation } from "@/validation-schemas/AddDocumentValidation";
 import { useAddDocumentMutation } from "@/api-services/document.service";
+import { useGetAdminMeQuery } from "@/api-services/admin.service";
 import { useParams } from "next/navigation";
 
 const initialValues = {
@@ -26,6 +27,8 @@ const CreateDocumentForm: FC = () => {
   }, [params]);
 
   const [addDocument, { isLoading, isSuccess,  }] = useAddDocumentMutation();
+  // Admin accounts are not held to the file size limit.
+  const { data: adminMe } = useGetAdminMeQuery();
 
   const handleSubmit = (values: typeof initialValues) => {
     if (!file) {
@@ -92,7 +95,7 @@ const CreateDocumentForm: FC = () => {
                 <FileUpload
                   handleChange={handleFile}
                   allowedTypes={allowedTypes}
-                  maxFileSizeMB={5}
+                  maxFileSizeMB={adminMe?.isAdmin ? 2048 : 5}
                   file={file}
                 />
               </div>

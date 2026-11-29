@@ -20,6 +20,7 @@ import {
   Sun,
   PanelsTopLeft,
   ShieldCheck,
+  ToggleRight,
   Users,
   X,
 } from "lucide-react";
@@ -80,6 +81,7 @@ const NAV: { name?: string; items: NavItem[] }[] = [
       { href: "/admin", label: "Overview", icon: LayoutDashboard, isCurrent: (p) => p === "/admin" },
       { href: "/admin/insights", label: "Insights", icon: ChartSpline, isCurrent: under("/admin/insights") },
       { href: "/admin/ideas", label: "Ideas", icon: Lightbulb, isCurrent: under("/admin/ideas") },
+      { href: "/admin/features", label: "Features", icon: ToggleRight, isCurrent: under("/admin/features") },
     ],
   },
   {

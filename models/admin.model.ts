@@ -117,6 +117,26 @@ export interface AdminTeamMember {
   addedOn: string | null;
 }
 
+/** Who a feature is switched on for. */
+export type FeatureMode = "off" | "users" | "all";
+
+export interface FeatureState {
+  key: string;
+  name: string;
+  description: string;
+  mode: FeatureMode;
+  /** The people it is on for when the mode is "users". Kept when the mode changes. */
+  emails: string[];
+  updatedBy: string | null;
+  updatedOn: string | null;
+}
+
+export interface AdminFeatures {
+  /** The viewer's own email. */
+  you: string;
+  features: FeatureState[];
+}
+
 export interface AdminTeam {
   /** True for owners: they can add and remove admins. */
   canManage: boolean;

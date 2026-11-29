@@ -10,6 +10,8 @@ import {
   AdminActivityResponse,
   AdminActivitySummary,
   AdminAnalytics,
+  AdminFeatures,
+  FeatureMode,
   AdminLive,
   AdminMe,
   AdminTeam,
@@ -120,6 +122,7 @@ export const AdminService = createApi({
     "coverage",
     "followups",
     "ideas",
+    "features",
     "me", "team", "overview", "users", "user", "activity", "campaigns", "campaign", "audiences", "report"],
   endpoints: (build) => ({
     /* ----- Anyone signed in ----- */
@@ -129,6 +132,16 @@ export const AdminService = createApi({
       query: () => ({ url: "/admin/me" }),
       providesTags: ["me"],
       keepUnusedDataFor: 60 * 30,
+      extraOptions: background,
+    }),
+    /**
+     * The features switched on for the signed-in person. A feature shows only when it is listed
+     * here; while this is loading, or if it cannot be read, nothing extra shows.
+     */
+    getMyFeatures: build.query<{ features: string[] }, void>({
+      query: () => ({ url: "/features" }),
+      providesTags: ["features"],
+      keepUnusedDataFor: 60 * 5,
       extraOptions: background,
     }),
     sendHeartbeat: build.mutation<void, HeartbeatPayload>({
@@ -333,6 +346,32 @@ export const AdminService = createApi({
       extraOptions: { triggerLoading: false, silentErrors: true },
     }),
 
+    /* ----- Feature flags ----- */
+
+    getAdminFeatures: build.query<AdminFeatures, void>({
+      query: () => ({ url: "/admin/features" }),
+      extraOptions: inline,
+    }),
+    setAdminFeature: build.mutation<AdminFeatures, { key: string; mode: FeatureMode; emails: string[] }>({
+      query: ({ key, mode, emails }) => ({
+        url: `/admin/features/${encodeURIComponent(key)}`,
+        method: "PUT",
+        body: { mode, emails },
+      }),
+      // The page shows the problem itself; no toast.
+      extraOptions: { triggerLoading: false, silentErrors: true },
+      // The admin's own app picks up the change at once.
+      invalidatesTags: ["features"],
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(AdminService.util.updateQueryData("getAdminFeatures", undefined, () => data));
+        } catch {
+          // The page says what went wrong.
+        }
+      },
+    }),
+
     /* ----- Admin team ----- */
 
     getAdminTeam: build.query<AdminTeam, void>({
@@ -521,6 +560,9 @@ export const EmailPreferencesService = createApi({
 });
 
 export const {
+  useGetMyFeaturesQuery,
+  useGetAdminFeaturesQuery,
+  useSetAdminFeatureMutation,
   useGetAdminMeQuery,
   useSendHeartbeatMutation,
   useGetAdminAnalyticsQuery,

@@ -495,3 +495,30 @@ export interface EmailPreferences {
   email: string;
   subscribed: boolean;
 }
+
+/* ---------- Uploading for a student ---------- */
+
+export type AdminUploadStatus = "processing" | "ready" | "failed" | "removed";
+
+/** A document an admin added to a student's account. */
+export interface AdminUpload {
+  id: string;
+  status: AdminUploadStatus;
+  /** Why it failed. */
+  error: string | null;
+  fileName: string;
+  fileSize: number;
+  createdOn: string;
+  finishedOn: string | null;
+  student: { userId: string; name: string; email: string | null };
+  documentId: string | null;
+  /** The student deleted it themselves since. */
+  documentDeleted: boolean;
+  notify: boolean;
+  notifiedOn: string | null;
+  /** The admin's name (or email when they have no account). */
+  uploadedBy: string;
+  removedBy: string | null;
+  removedOn: string | null;
+}
+

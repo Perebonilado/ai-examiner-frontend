@@ -13,6 +13,7 @@ import {
   AdminLive,
   AdminMe,
   AdminTeam,
+  AdminUpload,
   AdminUserDetail,
   AdminUsersQuery,
   AdminUsersResponse,
@@ -120,6 +121,7 @@ export const AdminService = createApi({
     "coverage",
     "followups",
     "ideas",
+    "uploads",
     "me", "team", "overview", "users", "user", "activity", "campaigns", "campaign", "audiences", "report"],
   endpoints: (build) => ({
     /* ----- Anyone signed in ----- */
@@ -156,6 +158,39 @@ export const AdminService = createApi({
       providesTags: ["users"],
       extraOptions: inline,
     }),
+    /* ----- Uploading for a student ----- */
+
+    /** The newest 100, or one student's. Polled while any are still processing. */
+    getAdminUploads: build.query<AdminUpload[], { userId?: string } | void>({
+      query: (q) => ({ url: "/admin/uploads", params: params({ userId: q?.userId }) }),
+      providesTags: ["uploads"],
+      extraOptions: background,
+    }),
+    /** The student's file size limit, from their plan (the one their own upload screen uses). */
+    getAdminUploadLimit: build.query<{ maxMb: number; plan: string }, string>({
+      query: (userId) => ({ url: `/admin/uploads/limit/${encodeURIComponent(userId)}` }),
+      keepUnusedDataFor: 300,
+      extraOptions: background,
+    }),
+    /** One file. Answers once it's queued; errors show next to the file, not as a toast. */
+    createAdminUpload: build.mutation<AdminUpload, { file: File; userId: string; notify: boolean }>({
+      query: ({ file, userId, notify }) => {
+        const body = new FormData();
+        body.append("userId", userId);
+        body.append("notify", notify ? "true" : "false");
+        body.append("document", file);
+        // Sending up to 50 MB on a slow connection takes a while.
+        return { url: "/admin/uploads", method: "POST", body, timeout: 5 * 60 * 1000 };
+      },
+      invalidatesTags: ["uploads", "user"],
+      extraOptions: background,
+    }),
+    removeAdminUpload: build.mutation<AdminUpload, string>({
+      query: (id) => ({ url: `/admin/uploads/${encodeURIComponent(id)}/remove`, method: "POST" }),
+      invalidatesTags: ["uploads", "user"],
+      extraOptions: inline,
+    }),
+
     getAdminUser: build.query<AdminUserDetail, string>({
       query: (id) => ({ url: `/admin/users/${encodeURIComponent(id)}` }),
       providesTags: (_r, _e, id) => [{ type: "user", id }],
@@ -522,6 +557,10 @@ export const EmailPreferencesService = createApi({
 
 export const {
   useGetAdminMeQuery,
+  useGetAdminUploadsQuery,
+  useGetAdminUploadLimitQuery,
+  useCreateAdminUploadMutation,
+  useRemoveAdminUploadMutation,
   useSendHeartbeatMutation,
   useGetAdminAnalyticsQuery,
   useGetAdminLiveQuery,

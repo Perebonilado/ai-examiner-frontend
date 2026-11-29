@@ -1,7 +1,7 @@
 import React, { FC, useState } from "react";
 import Link from "next/link";
 import cn from "classnames";
-import { ArrowRight, Check, Copy, Mail } from "lucide-react";
+import { ArrowRight, Check, Copy, FileUp, Mail } from "lucide-react";
 import { useGetAdminUserQuery } from "@/api-services/admin.service";
 import { AdminUserDetail } from "@/models/admin.model";
 import { PLAN_CHIPS } from "./activityTypes";
@@ -89,6 +89,10 @@ const Profile: FC<{ detail: AdminUserDetail; now: Date }> = ({ detail, now }) =>
       </div>
       {user.email && (
         <div className="flex flex-wrap gap-2.5">
+          <Link href={`/admin/uploads?student=${encodeURIComponent(user.id)}`} className={buttonClass.secondary}>
+            <FileUp size={16} strokeWidth={1.8} aria-hidden="true" />
+            Upload for {user.firstName || "them"}
+          </Link>
           <CopyEmail email={user.email} />
           <a href={`mailto:${user.email}`} className={buttonClass.primary}>
             <Mail size={16} strokeWidth={1.8} aria-hidden="true" />

@@ -1,4 +1,4 @@
-import AppHead from "@/@shared/components/AppHead";
+import AppHead, { DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL } from "@/@shared/components/AppHead";
 import { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import cn from "classnames";
@@ -13,6 +13,46 @@ import StudyTools from "@/@modules/home/redesign/StudyTools";
 import HomeReviews from "@/@modules/home/redesign/HomeReviews";
 import HomeFaq from "@/@modules/home/redesign/HomeFaq";
 import HomeClose from "@/@modules/home/redesign/HomeClose";
+
+/** Tells search engines who runs the site and how to reach them (shown in Google's knowledge panel). */
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      url: `${SITE_URL}/`,
+      logo: `${SITE_URL}/icons/icon-512x512.png`,
+      email: "aiexaminerapp@gmail.com",
+      sameAs: ["https://www.instagram.com/aiexaminerapp/"],
+      contactPoint: [
+        {
+          "@type": "ContactPoint",
+          contactType: "customer support",
+          email: "aiexaminerapp@gmail.com",
+          telephone: "+2348106879478",
+        },
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: SITE_NAME,
+      url: `${SITE_URL}/`,
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "WebApplication",
+      name: SITE_NAME,
+      url: `${SITE_URL}/`,
+      description: DEFAULT_DESCRIPTION,
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "Web",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
+};
 
 export default function Home() {
   const [userIsLoggedIn, setUserIsLoggedIn] = useState(false);
@@ -41,7 +81,13 @@ export default function Home() {
 
   return (
     <>
-      <AppHead />
+      <AppHead>
+        <script
+          key="structured-data"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
+        />
+      </AppHead>
       <div
         style={sitePalette}
         className={cn(

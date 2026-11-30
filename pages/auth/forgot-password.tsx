@@ -6,7 +6,7 @@ import React from 'react'
 const ForgotPassword:NextPage = () => {
   return (
     <>
-    <AppHead title="Forgot Passord" />
+    <AppHead title="Forgot password" noindex />
     <ForgotPasswordForm />
   </>
   )

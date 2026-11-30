@@ -20,7 +20,10 @@ const Login: NextPage = () => {
   }, [params]);
   return (
     <>
-      <AppHead title="Login" />
+      <AppHead
+        title="Log in"
+        description="Log in to AI Examiner to read your documents, practise with your tests and pick up where you left off."
+      />
       <LoginForm />
     </>
   );

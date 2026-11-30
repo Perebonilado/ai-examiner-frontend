@@ -5,7 +5,7 @@ import ConfirmEmail from "@/@modules/auth/ConfirmEmail";
 
 const ConfirmEmailPage: NextPage = () => (
   <>
-    <AppHead title="Confirm your email" />
+    <AppHead title="Confirm your email" noindex />
     <ConfirmEmail />
   </>
 );

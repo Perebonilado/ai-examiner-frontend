@@ -6,7 +6,7 @@ import React from "react";
 const ResetPassword: NextPage = () => {
   return (
     <>
-      <AppHead title="Reset Passord" />
+      <AppHead title="Reset password" noindex />
       <ResetPasswordForm />
     </>
   );

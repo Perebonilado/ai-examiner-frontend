@@ -244,9 +244,7 @@ const AdminLayout: FC<PropsWithChildren<Props>> = ({ title, bare = false, childr
 
   return (
     <>
-      <AppHead>
-        <title>{`${title} · Admin · AI Examiner`}</title>
-      </AppHead>
+      <AppHead title={`${title} · Admin`} noindex />
       <style jsx global>
         {VIZ_CSS}
       </style>

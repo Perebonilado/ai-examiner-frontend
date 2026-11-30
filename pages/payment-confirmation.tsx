@@ -7,7 +7,7 @@ import React from "react";
 const PaymentConfirmation: NextPage = () => {
   return (
     <WebLayout>
-      <AppHead title="Payment Confirmation">
+      <AppHead title="Payment confirmation" noindex>
         <script type="text/javascript">
           {`
           gtag('event', 'conversion', {'send_to': 'AW-17184244899/SIj6CI3i8OAaEKOJi4JA'});

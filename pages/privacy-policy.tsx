@@ -7,7 +7,10 @@ import React from "react";
 const PrivacyPolicy: NextPage = () => {
   return (
     <WebLayout>
-      <AppHead title="Privacy policy" />
+      <AppHead
+        title="Privacy policy"
+        description="How AI Examiner collects, uses and protects your information and the study materials you upload."
+      />
       <Container className="pb-16 pt-8">
         <div
           dangerouslySetInnerHTML={{

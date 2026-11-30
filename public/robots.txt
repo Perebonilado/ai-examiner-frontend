@@ -1,0 +1,17 @@
+# The public pages are open to every crawler. The rest of the app needs a sign-in, so there is
+# nothing for a crawler there; keeping them out saves crawl time for the pages that matter.
+User-agent: *
+Allow: /
+Disallow: /account
+Disallow: /admin
+Disallow: /api/
+Disallow: /documents
+Disallow: /easy-read
+Disallow: /new-document
+Disallow: /payment-confirmation
+Disallow: /performance-tracking
+Disallow: /questions
+Disallow: /sprint-read
+Disallow: /unsubscribe
+
+Sitemap: https://aiexaminer.app/sitemap.xml

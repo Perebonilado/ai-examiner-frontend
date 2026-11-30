@@ -279,10 +279,7 @@ const UnsubscribePage: NextPage = () => {
 
   return (
     <>
-      <AppHead>
-        <title>Email preferences · AI Examiner</title>
-        <meta name="robots" content="noindex" />
-      </AppHead>
+      <AppHead title="Email preferences" noindex />
       <div style={sitePalette} className={cn(siteFontClass, "flex min-h-[100dvh] flex-col bg-white text-[var(--hk)]")}>
         <header className="flex h-14 items-center px-5">
           <AppMark size={15} className="!text-[var(--hk)]" />

@@ -451,3 +451,164 @@ video {
   .reviews-marquee-track { animation: none; padding-left: 16px; }
   .reviews-marquee-copy { display: none; }
 }
+
+/* ---------- Deep Dive (Easy Read) ----------
+   Ideas marked in a simplified page, and the overlay you dive into them in. The overlay's pages
+   are built by DeepDiveOverlay outside React's tree, so their styles live here. */
+:root {
+  --dd-bg: var(--surface);
+  --dd-teal: #0b7b83;
+  --dd-teal-bg: #dcf2f1;
+}
+:root[data-theme="dark"] {
+  --dd-teal: #5fd4c9;
+  --dd-teal-bg: #12302d;
+}
+.dd-term {
+  display: inline;
+  margin: 0;
+  padding: 0 1px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: underline dotted var(--accent) 2px;
+  text-underline-offset: 0.3em;
+  transition: background-color 0.15s;
+}
+.dd-term:hover { background: var(--accent-50); }
+.dd-term:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dd-term.is-known { text-decoration: underline solid var(--success) 2px; }
+/* Back from an idea: the word flashes green once. */
+.dd-term.dd-pop { animation: dd-pop 1.1s ease-out; }
+@keyframes dd-pop { 0%, 35% { background: var(--success-bg); } 100% { background: transparent; } }
+/* While the dive's canvas draws the words, the page keeps only its boxes and pictures. */
+.dd-handoff, .dd-handoff * { color: transparent !important; text-decoration-color: transparent !important; }
+.dd-layer.dd-handoff { background: transparent; overflow: hidden; }
+.dd-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.dd-ping { position: absolute; z-index: 5; width: 44px; height: 44px; border: 2px solid var(--success); border-radius: 50%; pointer-events: none; }
+.dd-letter { display: inline-block; white-space: pre; }
+
+.dd-overlay { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; }
+.dd-trail { transition: opacity 0.35s ease; }
+.dd-overlay:not(.is-landed) .dd-trail { opacity: 0; pointer-events: none; }
+.dd-trail { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px 8px 16px; background: var(--surface); border-bottom: 1px solid var(--line); min-width: 0; }
+.dd-trail ol { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; min-width: 0; flex: 1; overflow: hidden; white-space: nowrap; }
+.dd-trail li { display: flex; align-items: center; min-width: 0; }
+.dd-trail li + li::before { content: "›"; padding: 0 4px; color: var(--control-strong); font-weight: 700; }
+.dd-crumb { border: 0; background: none; padding: 4px 6px; border-radius: 6px; font-size: 13px; font-weight: 600; color: var(--subtle); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 20ch; cursor: pointer; }
+.dd-crumb:hover { color: var(--ink); background: var(--hover); }
+.dd-crumb[aria-current="true"] { color: var(--ink); cursor: default; background: none; }
+.dd-depth { font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dd-trail-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 10px; border: 1px solid var(--edge); border-radius: 999px; background: var(--surface); font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.dd-trail-btn:hover { border-color: var(--ink); }
+.dd-main { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.dd-stage { position: relative; overflow: hidden; }
+.dd-layer { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--dd-bg); }
+.dd-inner { max-width: 660px; margin: 0 auto; padding: 34px 28px 120px; }
+.dd-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; margin-bottom: 14px; }
+.dd-title { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; color: var(--ink); text-wrap: balance; }
+.dd-title:focus { outline: none; }
+.dd-body p { margin: 0 0 14px; max-width: 62ch; font-size: 17px; line-height: 1.75; color: var(--body); }
+.dd-loading { display: grid; gap: 14px; padding-top: 6px; }
+.dd-loading i { display: block; height: 10px; border-radius: 3px; background: var(--sunken); animation: dd-shimmer 1.2s ease-in-out infinite; }
+.dd-loading i:nth-child(2) { width: 92%; animation-delay: 0.1s; }
+.dd-loading i:nth-child(3) { width: 96%; animation-delay: 0.2s; }
+.dd-loading i:nth-child(4) { width: 58%; animation-delay: 0.3s; }
+@keyframes dd-shimmer { 50% { opacity: 0.45; } }
+.dd-note { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 6px; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; color: var(--ink); }
+.dd-floor { background: var(--warning-bg); }
+.dd-clicks { background: var(--success-bg); }
+.dd-failed { background: var(--danger-bg); }
+.dd-retry { border: 1px solid var(--edge); background: var(--surface); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.dd-up { display: inline-flex; align-items: center; gap: 7px; margin-top: 18px; padding: 7px 14px 7px 11px; border: 1px solid var(--edge); border-radius: 999px; background: var(--surface); font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.dd-up:hover { border-color: var(--ink); }
+.dd-up-ico { font-weight: 700; }
+
+@media (max-width: 767px) {
+  .dd-trail { padding-left: 10px; gap: 6px; }
+  .dd-trail li:not(:nth-last-child(-n + 2)) { display: none; }
+  .dd-depth, .dd-trail-btn span { display: none; }
+  .dd-trail-btn { width: 34px; padding: 0; justify-content: center; }
+  .dd-inner { padding: 24px 18px 120px; }
+  .dd-title { font-size: 24px; }
+  .dd-body p { font-size: 16.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-term.dd-pop, .dd-loading i { animation: none; }
+  .dd-trail { transition: none; }
+}
+/* Deep Dive's full explanation: steps, graphs drawn from the maths, and drawings. */
+.dd-expand { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 22px; padding: 14px 16px; border: 1px solid var(--edge); border-radius: 14px; background: var(--surface); text-align: left; color: var(--ink); cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
+.dd-expand:hover { border-color: var(--accent); background: var(--accent-50); }
+.dd-expand b { display: block; font-size: 15px; font-weight: 700; }
+.dd-expand small { display: block; margin-top: 2px; font-size: 13px; color: var(--subtle); }
+.dd-expand .dd-expand-ico { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 18px; font-weight: 700; }
+.dd-full { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
+.dd-full > .dd-full-head { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--subtle); }
+.dd-full h3 { margin: 26px 0 8px; font-size: 19px; font-weight: 800; line-height: 1.3; letter-spacing: -0.01em; color: var(--ink); }
+.dd-full p, .dd-full li { font-size: 17px; line-height: 1.75; color: var(--body); }
+.dd-full p { margin: 0 0 12px; max-width: 62ch; }
+.dd-full ul, .dd-full ol { margin: 0 0 14px; padding-left: 1.3em; max-width: 60ch; }
+.dd-full li { margin: 4px 0; }
+.dd-full strong { color: var(--ink); font-weight: 700; }
+.dd-full .dd-stream-wait { display: grid; gap: 12px; padding-top: 4px; }
+.dd-answer { margin: 4px 0 14px; max-width: 62ch; border: 1px solid var(--edge); border-radius: 12px; padding: 10px 14px; background: var(--surface); }
+.dd-answer summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--accent); }
+.dd-answer p { margin: 8px 0 0; }
+.dd-fig { margin: 6px 0 18px; padding: 14px 16px 12px; max-width: 560px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.dd-fig-drawing { background: #ffffff; border-color: #e3e3e6; }
+.dd-fig-wait { min-height: 120px; display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--muted); animation: dd-shimmer 1.2s ease-in-out infinite; }
+.dd-fig figcaption { margin-top: 8px; font-size: 13.5px; line-height: 1.5; color: var(--subtle); }
+.dd-fig-title { margin-bottom: 6px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.dd-graph, .dd-drawing { display: block; width: 100%; height: auto; }
+.dd-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 6px; font-size: 12.5px; color: var(--subtle); }
+.dd-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dd-legend .sw { width: 16px; height: 0; border-top: 3px solid currentColor; }
+.dd-legend .sw.dashed { border-top-style: dashed; }
+.dd-graph .g-grid { stroke: var(--line); stroke-width: 1; }
+.dd-graph .g-axis { stroke: var(--control-strong); stroke-width: 1.5; }
+.dd-graph .g-tick { font-size: 12px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.dd-graph .g-curve { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.dd-graph .g-seg { stroke-width: 2.5; stroke-linecap: round; }
+.dd-graph .g-dashed { stroke-dasharray: 7 6; }
+.dd-graph .g-point { stroke: var(--surface); stroke-width: 2; }
+.dd-graph .g-label { font-size: 13px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.dd-graph .c-a, .dd-legend .c-a { stroke: var(--accent); color: var(--accent); }
+.dd-graph .c-t, .dd-legend .c-t { stroke: var(--dd-teal); color: var(--dd-teal); }
+.dd-graph .c-m, .dd-legend .c-m { stroke: var(--warning); color: var(--warning); }
+.dd-graph .c-g, .dd-legend .c-g { stroke: var(--success); color: var(--success); }
+.dd-graph .c-r, .dd-legend .c-r { stroke: var(--danger); color: var(--danger); }
+.dd-graph .c-k, .dd-legend .c-k { stroke: var(--subtle); color: var(--subtle); }
+.dd-graph circle.c-a { fill: var(--accent); } .dd-graph circle.c-t { fill: var(--dd-teal); } .dd-graph circle.c-m { fill: var(--warning); }
+.dd-graph circle.c-g { fill: var(--success); } .dd-graph circle.c-r { fill: var(--danger); } .dd-graph circle.c-k { fill: var(--ink); }
+.dd-graph .t-a { fill: var(--accent); } .dd-graph .t-t { fill: var(--dd-teal); } .dd-graph .t-m { fill: var(--warning); }
+.dd-graph .t-g { fill: var(--success); } .dd-graph .t-r { fill: var(--danger); } .dd-graph .t-k { fill: var(--ink); }
+@media (max-width: 767px) {
+  .dd-full p, .dd-full li { font-size: 16.5px; }
+  .dd-fig { padding: 10px 10px 8px; }
+}
+/* Figures in the lesson: no frame. They keep a plain white ground of their own, which only shows
+   in dark mode, because drawings and the board graphs use light colours. */
+.dd-board {
+  --ink: #0b0b0c; --body: #33333b; --subtle: #5c5c65; --muted: #6b6b74; --surface: #ffffff; --line: #ececef;
+  --edge: #e3e3e6; --control-strong: #8c8c97; --accent: #6d28d9; --dd-teal: #0b7b83; --warning: #b45309;
+  --success: #13794a; --danger: #b42318;
+  margin: 8px 0 18px;
+  padding: 10px 12px;
+  max-width: 600px;
+  background: #ffffff;
+  border: 0;
+  border-radius: 12px;
+  color: #0b0b0c;
+}
+.dd-board figcaption { color: #5c5c65; }
+.dd-board .dd-fig-title { color: #0b0b0c; }
+.dd-board.dd-fig-wait { color: #6b6b74; }
+.dd-ask { padding: 12px 14px; border-radius: 12px; background: var(--accent-50); }
+.dd-ask strong { display: block; margin-bottom: 2px; font-size: 13px; color: var(--accent); }
+.dd-full h3 { padding-top: 6px; }
+.dd-board.dd-fig-missing { min-height: 0; padding: 14px 18px; font-size: 13.5px; color: #6b6b74; }

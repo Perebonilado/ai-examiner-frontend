@@ -28,6 +28,7 @@ import { newTestSliceReducer } from "@/features/newTestSlice";
 import { ReadingProgressService } from "@/api-services/reading-progress.service";
 import { EasyReadService } from "@/api-services/easy-read.service";
 import { VisualizeService } from "@/api-services/visualize.service";
+import { DeepDiveService } from "@/api-services/deepDive.service";
 import { AdminService, EmailPreferencesService } from "@/api-services/admin.service";
 import { FeedbackService } from "@/api-services/feedback.service";
 
@@ -55,6 +56,7 @@ export const reduxStore = configureStore({
     [PreferredLanguageService.reducerPath]: PreferredLanguageService.reducer,
     [EasyReadService.reducerPath]: EasyReadService.reducer,
     [VisualizeService.reducerPath]: VisualizeService.reducer,
+    [DeepDiveService.reducerPath]: DeepDiveService.reducer,
     [ReadingProgressService.reducerPath]: ReadingProgressService.reducer,
     [AdminService.reducerPath]: AdminService.reducer,
     [EmailPreferencesService.reducerPath]: EmailPreferencesService.reducer,
@@ -90,6 +92,7 @@ export const reduxStore = configureStore({
       ReadingProgressService.middleware,
       EasyReadService.middleware,
       VisualizeService.middleware,
+      DeepDiveService.middleware,
       AdminService.middleware,
       EmailPreferencesService.middleware,
       FeedbackService.middleware,

@@ -1,7 +1,7 @@
 import { useGetMyFeaturesQuery } from "@/api-services/admin.service";
 
 /** Features an admin can switch on or off from the dashboard (Admin, Features). */
-export type FeatureKey = "visualize";
+export type FeatureKey = "visualize" | "deepDive";
 
 /**
  * Is this feature switched on for the signed-in person? False while the answer is loading and

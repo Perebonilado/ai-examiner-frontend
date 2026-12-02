@@ -1,9 +1,10 @@
-import React, { FC, forwardRef, useMemo } from "react";
+import React, { FC, MutableRefObject, forwardRef, useCallback, useMemo, useRef } from "react";
 import cn from "classnames";
 import s from "./reader.module.css";
 import PageTurner from "./PageTurner";
 import cleanSimplifiedHtml from "./cleanSimplifiedHtml";
 import { PageMedia, VideoPageFoot, WatchPageButton, useWatchSwipe } from "./Visualize/PageFlip";
+import { useDeepDiveMarks } from "./DeepDive/useDeepDiveMarks";
 
 interface Props {
   pageNumber: number;
@@ -50,10 +51,22 @@ const SimplifiedPage = forwardRef<HTMLElement, Props>(
       pageNumber,
       onWatch: () => media?.onToggle(),
     });
+    // Deep Dive: the ideas on this page are marked in its text, and open when tapped.
+    const articleRef = useRef<HTMLElement | null>(null);
+    const proseRef = useRef<HTMLDivElement>(null);
+    const setArticle = useCallback(
+      (el: HTMLElement | null) => {
+        articleRef.current = el;
+        if (typeof ref === "function") ref(el);
+        else if (ref) (ref as MutableRefObject<HTMLElement | null>).current = el;
+      },
+      [ref],
+    );
+    const dive = useDeepDiveMarks(proseRef, articleRef, pageNumber, html !== null && !isEmpty && !media?.watching);
 
     return (
       <article
-        ref={ref}
+        ref={setArticle}
         data-page-number={pageNumber}
         aria-label={`Simplified page ${pageNumber}`}
         {...swipe.bind}
@@ -98,7 +111,15 @@ const SimplifiedPage = forwardRef<HTMLElement, Props>(
             Nothing to simplify on page {pageNumber}: it has no text.
           </p>
         ) : (
-          <div className={s.prose} dangerouslySetInnerHTML={{ __html: clean }} />
+          <div
+            key={dive.proseKey}
+            ref={proseRef}
+            className={s.prose}
+            dangerouslySetInnerHTML={{ __html: clean }}
+            onClick={dive.onClick}
+            onPointerOver={dive.onPointerOver}
+            onPointerDown={dive.onPointerDown}
+          />
         )}
         {media?.watching ? null : turner ? (
           <PageTurner

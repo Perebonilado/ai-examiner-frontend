@@ -34,6 +34,7 @@ export type EventName =
   | "visualize_failed"
   | "visualize_played"
   | "visualize_finished"
+  | "deep_dive_opened"
   | "limit_hit"
   | "upgrade_shown"
   | "checkout_started"

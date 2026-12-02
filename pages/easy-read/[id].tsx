@@ -43,6 +43,9 @@ import { hasSeenEasyReadHowToUseModal } from "@/constants";
 import { RootState } from "@/config/redux-config";
 import { useFeature } from "@/@shared/features/useFeature";
 import PageVideo from "@/@modules/questions/EasyRead/Visualize/PageVideo";
+import { DeepDiveContext, DeepDiveState, DiveStart } from "@/@modules/questions/EasyRead/DeepDive/DeepDiveContext";
+import DeepDiveOverlay from "@/@modules/questions/EasyRead/DeepDive/DeepDiveOverlay";
+import { useDeepDivePrefetch } from "@/api-services/deepDive.service";
 const PDFReader = dynamic(
   () => import("@/@modules/questions/EasyRead/PDFReader"),
   {
@@ -161,6 +164,43 @@ const EasyRead: NextPage = () => {
   );
   // Visualize is behind a feature flag: no Watch button unless it is switched on for this person.
   const visualizeOn = useFeature("visualize");
+
+  // Deep Dive: ideas in the simplified text open into short pages of their own, and those into
+  // simpler ones, as deep as the reader wants to go. Always on wherever simplified pages show.
+  const deepDiveOn = useFeature("deepDive") && viewMode !== "original";
+  const [knownIdeas, setKnownIdeas] = useState<Set<string>>(() => new Set());
+  useEffect(() => {
+    if (!documentId) return;
+    try {
+      setKnownIdeas(new Set(JSON.parse(localStorage.getItem(`deep-dive-known:${documentId}`) || "[]")));
+    } catch {
+      setKnownIdeas(new Set());
+    }
+  }, [documentId]);
+  const addKnownIdeas = useCallback(
+    (keys: string[]) =>
+      setKnownIdeas((prev) => {
+        const next = new Set([...Array.from(prev), ...keys]);
+        try {
+          localStorage.setItem(`deep-dive-known:${documentId}`, JSON.stringify(Array.from(next).slice(-500)));
+        } catch {}
+        return next;
+      }),
+    [documentId]
+  );
+  const [diveStart, setDiveStart] = useState<DiveStart | null>(null);
+  const readerRef = useRef<HTMLDivElement>(null);
+  const prefetchIdea = useDeepDivePrefetch("getDeepDiveIdea");
+  const deepDive = useMemo<DeepDiveState>(
+    () => ({
+      on: deepDiveOn,
+      documentId,
+      known: knownIdeas,
+      dive: (start) => setDiveStart((open) => open ?? start),
+      prefetch: (page, idea) => prefetchIdea({ documentId, page, label: idea.label, key: idea.key, path: [] }),
+    }),
+    [deepDiveOn, documentId, knownIdeas, prefetchIdea]
+  );
   const [isTopicsOpen, setIsTopicsOpen] = useState(false);
   // Scroll / One page and text size, as in EasiRead's reading comfort settings.
   const readingSettings = useReadingSettings();
@@ -258,12 +298,13 @@ const EasyRead: NextPage = () => {
           {contentReady && originalFileUrl && (
             // Time up mid-read: the page stays behind the upgrade prompt, blurred and inert.
             <div
-              className={cn("flex min-h-0 flex-1", {
+              className={cn("relative flex min-h-0 flex-1", {
                 "pointer-events-none select-none blur-[6px]": outOfTime,
               })}
               aria-hidden={outOfTime || undefined}
             >
-              <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+              <div ref={readerRef} className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+              <DeepDiveContext.Provider value={deepDive}>
               <PDFReader
                 originalFileUrl={originalFileUrl.modifiedFile}
                 simplified={simplified}
@@ -283,7 +324,18 @@ const EasyRead: NextPage = () => {
                 onToggleVideoPage={toggleVideoPage}
                 renderPageVideo={visualizeOn ? renderPageVideo : undefined}
               />
+              </DeepDiveContext.Provider>
               </div>
+              {diveStart && (
+                <DeepDiveOverlay
+                  documentId={documentId}
+                  start={diveStart}
+                  readerRef={readerRef}
+                  known={knownIdeas}
+                  onKnown={addKnownIdeas}
+                  onClose={() => setDiveStart(null)}
+                />
+              )}
             </div>
           )}
 

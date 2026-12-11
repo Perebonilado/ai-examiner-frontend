@@ -1,4 +1,4 @@
-import React, { FC, useCallback, useEffect, useMemo, useState } from "react";
+import React, { FC, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import cn from "classnames";
 import { Check, ChevronDown, Minus } from "lucide-react";
@@ -23,9 +23,10 @@ import {
   errorCode,
   errorMessage,
   isVisualizeLimitError,
+  isVoiceUnavailableError,
 } from "@/models/visualize.model";
 import Making from "./Making";
-import { Cover, Waiting, usePageVideo } from "./PageVideo";
+import { Cover, VoiceUnavailableCover, Waiting, usePageVideo } from "./PageVideo";
 import PartsPlayer, { WatchPart } from "./PartsPlayer";
 
 interface Props {
@@ -244,7 +245,10 @@ const ChapterWatch: FC<Shared & { chapter?: ChapterSummaryModel; allowance?: Vis
 }) => {
   const topicId = chapter?.topicId ?? "";
   const [startChapter, { isLoading: starting, error: startError, reset }] = useStartChapterMutation();
-  useEffect(() => reset(), [topicId, reset]);
+  // Kept in a ref: `reset` changes each time a request starts, and only a new chapter clears the answer.
+  const resetRef = useRef(reset);
+  resetRef.current = reset;
+  useEffect(() => resetRef.current(), [topicId]);
   const ready = chapter?.status === "ready";
   const { currentData: manifest } = useGetChapterQuery({ documentId, topicId }, { skip: !ready, refetchOnMountOrArgChange: true });
   const loader = usePartLoader(documentId);
@@ -271,6 +275,7 @@ const ChapterWatch: FC<Shared & { chapter?: ChapterSummaryModel; allowance?: Vis
       </Cover>
     );
   } else if (isVisualizeLimitError(startError)) stage = <LimitCover error={startError} />;
+  else if (isVoiceUnavailableError(startError)) stage = <VoiceUnavailableCover />;
   else if (errorCode(startError) === CHAPTER_TOO_LONG) {
     stage = (
       <Cover>
@@ -416,6 +421,7 @@ const DocumentWatch: FC<Shared & { chapters: ChapterSummaryModel[]; allowance?: 
       </Cover>
     );
   } else if (isVisualizeLimitError(startError)) stage = <LimitCover error={startError} />;
+  else if (isVoiceUnavailableError(startError)) stage = <VoiceUnavailableCover />;
   else if (!readyIds.length && makingCount) {
     stage = (
       <Cover>

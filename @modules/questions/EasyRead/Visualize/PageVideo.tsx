@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useRef, useState } from "react";
+import React, { FC, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import { track } from "@/@shared/analytics/track";
 import Button from "@/@shared/ui/Button";
@@ -8,7 +8,8 @@ import {
   useGetVisualsQuery,
   useStartVisualMutation,
 } from "@/api-services/visualize.service";
-import { VisualStep, isVisualizeLimitError } from "@/models/visualize.model";
+import { VisualStep, isVisualizeLimitError, isVoiceUnavailableError } from "@/models/visualize.model";
+import LimitDialog from "./LimitDialog";
 import Making from "./Making";
 import ScenePlayer from "./ScenePlayer";
 
@@ -30,6 +31,15 @@ export const Cover: FC<{ children: React.ReactNode; className?: string }> = ({
   >
     {children}
   </div>
+);
+/** New videos cannot be made for now; the ones already made still play. */
+export const VoiceUnavailableCover: FC<{ className?: string }> = ({ className }) => (
+  <Cover className={className}>
+    <p className="text-[15px] font-bold text-ink">Videos can&apos;t be made right now</p>
+    <p className="max-w-[34ch] text-[13.5px] leading-relaxed text-subtle">
+      Videos you have already made still play. Please try again later.
+    </p>
+  </Cover>
 );
 export const Waiting: FC<{ className?: string }> = ({ className }) => (
   <Cover className={className}>
@@ -65,7 +75,17 @@ export const usePageVideo = ({ documentId, page, pageCount, onPage, frameClassNa
   useEffect(() => setPolling(making ? 3000 : 0), [making]);
 
   const [startVisual, { isLoading: starting, error: startError, reset }] = useStartVisualMutation();
-  useEffect(() => reset(), [page, reset]);
+  // `reset` changes each time a request starts; kept in a ref so only a new page clears the last
+  // answer (otherwise an error such as the monthly limit is wiped the moment it arrives).
+  const resetRef = useRef(reset);
+  resetRef.current = reset;
+  useEffect(() => resetRef.current(), [page]);
+
+  // Out of this month's videos: a pop-up invites the student to upgrade, once per answer.
+  const limitHit = isVisualizeLimitError(startError);
+  const [limitOpen, setLimitOpen] = useState(false);
+  useEffect(() => setLimitOpen(limitHit), [limitHit]);
+  const closeLimit = useCallback(() => setLimitOpen(false), []);
 
   const ready = current?.status === "ready";
   const { currentData: scene, isError: sceneError } = useGetVisualSceneQuery({ documentId, page }, { skip: !ready });
@@ -131,14 +151,22 @@ export const usePageVideo = ({ documentId, page, pageCount, onPage, frameClassNa
         <p className="text-[13.5px] text-subtle">The video could not be loaded.</p>
       </Cover>
     );
-  } else if (isVisualizeLimitError(startError)) {
+  } else if (limitHit) {
+    const paid = !!data?.allowance?.paid;
     stage = (
-      <Cover className={coverClassName}>
-        <p className="text-[15px] font-bold text-ink">You have used this month&apos;s Visualize pages</p>
-        <p className="text-[13.5px] leading-relaxed text-subtle">Videos you have already made still play. Upgrade to make more.</p>
-        <Button title="Upgrade plan" size="medium" onClick={() => router.push("/pricing")} />
-      </Cover>
+      <>
+        <Cover className={coverClassName}>
+          <p className="text-[15px] font-bold text-ink">You have used this month&apos;s Visualize pages</p>
+          <p className="text-[13.5px] leading-relaxed text-subtle">
+            Videos you have already made still play.{paid ? "" : " Upgrade to make more."}
+          </p>
+          {!paid && <Button title="Upgrade plan" size="medium" onClick={() => router.push("/pricing")} />}
+        </Cover>
+        {limitOpen && <LimitDialog allowance={data?.allowance} onClose={closeLimit} />}
+      </>
     );
+  } else if (isVoiceUnavailableError(startError)) {
+    stage = <VoiceUnavailableCover className={coverClassName} />;
   } else if (justAsked || current?.status === "making") {
     const step = current?.status === "making" ? current.step ?? "writing" : "writing";
     stage = (

@@ -60,6 +60,12 @@ export const VISUALIZE_LIMIT_REACHED = "VISUALIZE_LIMIT_REACHED";
 export const isVisualizeLimitError = (error: unknown) =>
   (error as { data?: { code?: string } })?.data?.code === VISUALIZE_LIMIT_REACHED;
 
+/** New videos cannot be voiced for now (the server's voice account has run out); made ones still play. */
+export const VISUALIZE_VOICE_UNAVAILABLE = "VISUALIZE_VOICE_UNAVAILABLE";
+
+export const isVoiceUnavailableError = (error: unknown) =>
+  (error as { data?: { code?: string } })?.data?.code === VISUALIZE_VOICE_UNAVAILABLE;
+
 // ---- Whole chapters: one continuous video for a topic of the document ----
 
 export type ChapterStatus = "none" | "making" | "ready" | "failed";

@@ -8,6 +8,7 @@ import { quicksand } from "@/@shared/components/site/fonts";
 import { siteFontClass, sitePalette } from "@/@shared/components/site/siteTheme";
 import SiteHeader from "@/@shared/components/site/SiteHeader";
 import HomeHero from "@/@modules/home/redesign/HomeHero";
+import HomeTour from "@/@modules/home/redesign/HomeTour";
 import SmartTests from "@/@modules/home/redesign/SmartTests";
 import StudyTools from "@/@modules/home/redesign/StudyTools";
 import HomeReviews from "@/@modules/home/redesign/HomeReviews";
@@ -99,6 +100,7 @@ export default function Home() {
         <SiteHeader />
         <main>
           <HomeHero />
+          <HomeTour />
           <SmartTests />
           <StudyTools />
           <HomeReviews />
